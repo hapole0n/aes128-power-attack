@@ -19,6 +19,7 @@ W katalogu projektu (najpierw `mkdir build`, jeśli go nie ma), `vivado` = `C:\X
 ```
 vivado -mode batch -source scripts/build_lab2.tcl -log build/lab2.log -journal build/lab2.jou
 vivado -mode batch -source scripts/run_aes_sim.tcl -log build/aes_sim.log -journal build/aes_sim.jou
+vivado -mode batch -source scripts/synth_aes.tcl -log build/synth_aes.log -journal build/synth_aes.jou
 ```
 
 Sukces: `LAB2 OK` oraz `AES FIPS-197 OK`. Dokumenty (wymagają `tectonic` i Pillow): `python scripts/make_docs.py`.

@@ -20,6 +20,10 @@ module tb_aes128_fips;
             start = 0;
             cycles = 1; trig = trigger;
             while (!done && cycles < 50) begin
+                // start przy busy=1 (takty 3-4) z innymi danymi musi zostac zignorowany
+                start   = (cycles == 3 || cycles == 4);
+                data_in = start ? ~p : p;
+                key     = start ? ~k : k;
                 @(negedge clk);
                 cycles = cycles + 1; trig = trig + trigger;
             end
