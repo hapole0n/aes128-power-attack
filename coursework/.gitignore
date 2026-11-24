@@ -1,0 +1,10 @@
+*.jou
+*.log
+*.str
+.Xil/
+*.cache/
+*.hw/
+*.sim/
+*.runs/
+build/
+*.backup.log
