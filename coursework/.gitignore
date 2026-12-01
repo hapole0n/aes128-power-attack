@@ -8,3 +8,5 @@
 *.runs/
 build/
 *.backup.log
+__pycache__/
+analysis/traces/*.npz
