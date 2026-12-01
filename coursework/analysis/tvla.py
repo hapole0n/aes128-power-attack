@@ -28,7 +28,6 @@ def plot(sigma=4):
     ax.bar(range(11), np.abs(t), color="0.35")
     ax.axhline(THRESHOLD, color="k", ls="--", lw=1)
     ax.text(10.4, THRESHOLD, " 4,5", va="bottom", ha="right", fontsize=8)
-    ax.set_yscale("log")
     ax.set_xticks(range(11))
     ax.set_xlabel("takt (próbka śladu)")
     ax.set_ylabel("|t| Welcha")

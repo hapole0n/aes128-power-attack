@@ -6,8 +6,8 @@ atak DPA/CPA odzyskujący klucz, a następnie maskowanie i ocena wycieku (TVLA).
 
 ## Struktura
 - `rtl/` — moduły Verilog (`aes128.v`)
-- `sim/` — testbenche (`tb_aes128_fips.v`: wektory FIPS-197)
-- `analysis/` — Python: atak i wykresy (zaślepka)
+- `sim/` — testbenche (`tb_aes128_fips.v`: wektory FIPS-197, `tb_aes_traces.v`: dane do śladów mocy)
+- `analysis/` — Python: model mocy, atak CPA/DPA, TVLA, wykresy (lab 3)
 - `scripts/` — skrypty Tcl oraz `make_docs.py` (dokumenty)
 - `docs/` — opis projektu A4 (LaTeX/PDF/DOCX) i ściąga
 - `verify_lab2/` — sumator z Lab 2, sprawdzenie środowiska
@@ -23,3 +23,13 @@ vivado -mode batch -source scripts/synth_aes.tcl -log build/synth_aes.log -journ
 ```
 
 Sukces: `LAB2 OK` oraz `AES FIPS-197 OK`. Dokumenty (wymagają `tectonic` i Pillow): `python scripts/make_docs.py`.
+
+## Lab 3: ślady mocy i atak CPA/DPA
+
+```
+vivado -mode batch -source scripts/gen_traces.tcl -log build/traces.log -journal build/traces.jou
+python analysis/run_demo.py        (albo run_demo.bat; korzysta z zapisanych CSV)
+python scripts/make_report.py      (raport PDF)
+```
+
+Sukces: `GEN TRACES OK` oraz `KLUCZ ODZYSKANY ... -> zgodny`.
