@@ -57,8 +57,8 @@ def main():
     # (a) korelacja 256 hipotez dla jednego bajtu
     r = cpa_scores(ct, y, BYTE)
     fig, ax = plt.subplots(figsize=(6, 2.4))
-    ax.plot(range(256), r, color="0.6", lw=0.8)
-    ax.plot(K10[BYTE], r[K10[BYTE]], "ko", ms=4)
+    ax.plot(range(256), r, color="#9aa5b1", lw=0.8)
+    ax.plot(K10[BYTE], r[K10[BYTE]], "o", color="#d62728", ms=5)
     ax.annotate(f"k10[{BYTE}] = 0x{K10[BYTE]:02x}, r = {r[K10[BYTE]]:.3f}", (K10[BYTE], r[K10[BYTE]]),
                 xytext=(8, -4), textcoords="offset points")
     ax.set_xlabel("hipoteza bajtu klucza"), ax.set_ylabel("korelacja r")
@@ -74,8 +74,8 @@ def main():
     rr = (n * shy - sh * sy) / np.sqrt((n * shh - sh ** 2) * (n * syy - sy ** 2) + 1e-12)
     wrong = np.delete(rr, K10[BYTE], axis=1)
     fig, ax = plt.subplots(figsize=(6, 2.4))
-    ax.fill_between(grid, wrong.min(1), wrong.max(1), color="0.85", label="255 błędnych hipotez")
-    ax.plot(grid, rr[:, K10[BYTE]], "k", lw=1.2, label="poprawna hipoteza")
+    ax.fill_between(grid, wrong.min(1), wrong.max(1), color="#c6dbef", label="255 błędnych hipotez")
+    ax.plot(grid, rr[:, K10[BYTE]], color="#d62728", lw=1.4, label="poprawna hipoteza")
     ax.set_xscale("log"), ax.set_xlabel("liczba śladów"), ax.set_ylabel("korelacja r")
     ax.set_title(f"(b) CPA, bajt {BYTE}, sigma = {SIGMA_SHOW}", fontsize=9), ax.legend(frameon=False)
     fig.tight_layout(), fig.savefig(IMG / "b_liczba_sladow.png", dpi=200), plt.close(fig)
@@ -84,7 +84,7 @@ def main():
     ys = {s: load(s)[1][:, SAMPLE] for s in SIGMAS}
     sr = success_rate(ct, ys)
     fig, ax = plt.subplots(figsize=(6, 2.8))
-    shades = dict(zip(SIGMAS, ("0.0", "0.3", "0.55", "0.75")))
+    shades = dict(zip(SIGMAS, ("#1f77b4", "#2ca02c", "#ff7f0e", "#d62728")))
     for s in SIGMAS:
         ax.plot(SR_GRID, sr[(s, "cpa")], "-o", color=shades[s], ms=3, label=f"CPA sigma={s}")
         ax.plot(SR_GRID, sr[(s, "dpa")], "--s", color=shades[s], ms=3, label=f"DPA sigma={s}")
@@ -96,8 +96,8 @@ def main():
     # (d) korelacja w czasie (11 probek): pik w ostatniej rundzie
     rt = cpa_scores(ct, tr, BYTE)                # [256, 11]
     fig, ax = plt.subplots(figsize=(6, 2.4))
-    ax.bar(np.arange(11) - 0.2, np.abs(rt[K10[BYTE]]), 0.4, color="k", label="poprawna hipoteza")
-    ax.bar(np.arange(11) + 0.2, np.abs(np.delete(rt, K10[BYTE], 0)).max(0), 0.4, color="0.7", label="max z błędnych")
+    ax.bar(np.arange(11) - 0.2, np.abs(rt[K10[BYTE]]), 0.4, color="#d62728", label="poprawna hipoteza")
+    ax.bar(np.arange(11) + 0.2, np.abs(np.delete(rt, K10[BYTE], 0)).max(0), 0.4, color="#9aa5b1", label="max z błędnych")
     ax.set_xticks(range(11)), ax.set_xlabel("takt (próbka śladu)"), ax.set_ylabel("|r|")
     ax.set_title(f"(d) korelacja w czasie, bajt {BYTE}, sigma = {SIGMA_SHOW}", fontsize=9)
     ax.legend(frameon=False)

@@ -25,8 +25,8 @@ def plot(sigma=4):
     import matplotlib.pyplot as plt
     t = tvla(sigma)
     fig, ax = plt.subplots(figsize=(6, 2.6))
-    ax.bar(range(11), np.abs(t), color="0.35")
-    ax.axhline(THRESHOLD, color="k", ls="--", lw=1)
+    ax.bar(range(11), np.abs(t), color=["#d62728" if v > THRESHOLD else "#1f77b4" for v in np.abs(t)])
+    ax.axhline(THRESHOLD, color="#333333", ls="--", lw=1)
     ax.text(10.4, THRESHOLD, " 4,5", va="bottom", ha="right", fontsize=8)
     ax.set_xticks(range(11))
     ax.set_xlabel("takt (próbka śladu)")
