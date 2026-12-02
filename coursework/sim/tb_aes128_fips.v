@@ -44,6 +44,5 @@ module tb_aes128_fips;
                 128'h3925841d02dc09fbdc118597196a0b32);
         if (errors == 0) $display("TEST OK");
         else             $display("TEST BLAD: %0d", errors);
-        $finish;
     end
 endmodule
