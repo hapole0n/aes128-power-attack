@@ -1,0 +1,17 @@
+{
+ "klucz": "0f1571c947d9e8590cb7add6af7f6798",
+ "sigma": 2,
+ "bez_ochrony": {
+  "klucz": "0f1571c947d9e8590cb7add6af7f6798",
+  "bajty_cpa": 16,
+  "tvla_max_t": 68.8,
+  "tvla_probek": 11
+ },
+ "maskowanie": {
+  "klucz_cpa": "8f1a3690924f701653e64bdb5748e0e5",
+  "bajty_cpa": 0,
+  "bajty_dpa": 0,
+  "tvla_max_t": 1.4,
+  "tvla_probek": 0
+ }
+}
