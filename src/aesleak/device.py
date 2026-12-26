@@ -51,6 +51,9 @@ CORES = {
     )
 }
 
+# A DOM core that passes the statistical test although its S-box is wrong, see rtl/first_try
+FIRST_TRY = Core("first_try", "masked, first DOM version", "aes128_masked_first", "", 81, 160, "-nowidelut")
+
 
 @dataclass
 class Recording:

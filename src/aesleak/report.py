@@ -20,7 +20,7 @@ from typing import Any
 import numpy as np
 
 from . import attack, domains, hdl, tvla
-from .device import CORES, KEY, MODELS, Device, add_noise
+from .device import CORES, FIRST_TRY, KEY, MODELS, Device, add_noise
 from .gatesim import ALL, GateSim, pack
 from .netlist import Netlist
 from .probing import SboxProbe
@@ -356,6 +356,13 @@ def exact_check(rep: Report) -> dict:
             out[name]["t_test_random_delays"] = {"traces": traces, "max_t": round(sbox_leakage(netlist, traces, 1), 1)}
         rep.say(f"   {name}: {out[name]}")
     out["dom_core_luts_by_share"] = domains.summary(CORES["dom"].netlist())
+
+    def first_core() -> dict:
+        result = tvla.run(Device(FIRST_TRY, seed=240), rep.size(204800))
+        return {"traces": result.traces} | {m: round(result.max_t(m), 1) for m in MODELS}
+
+    out["first_try_core_t_test"] = rep.part("first_try", first_core)
+    rep.say(f"   the core with sbox_first: {out['first_try_core_t_test']}")
     return out
 
 

@@ -1,8 +1,8 @@
 `default_nettype none
 // The first version of masked_sbox.v. Do not use it: it is kept because it is wrong in an instructive way.
 //
-// It computes the right values, and the whole core built from it passed the statistical leakage test with
-// 196 608 traces. "aesleak probe" still finds 26 wires that can show the secret for a moment:
+// It computes the right values, and the whole core built from it (aes128_masked_first.v) passes the statistical
+// leakage test. "aesleak probe" still finds 26 wires that can show the secret for a moment:
 //   - mul1 multiplies l by h + l. Both operands depend on l, so a cross term sees both shares of l.
 //   - there is no register behind the change of basis, so the cross terms see the raw input bits of both shares.
 //   - mul2 repeats the first mistake with dl and dh + dl.

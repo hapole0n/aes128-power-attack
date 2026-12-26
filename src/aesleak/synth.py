@@ -9,7 +9,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-from .device import CORES
+from .device import CORES, FIRST_TRY
 from .netlist import Netlist, from_yosys
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,6 +22,7 @@ RTL = (
     "masked_sbox.v",
     "aes128_masked.v",
     "first_try/masked_sbox_first.v",
+    "first_try/aes128_masked_first.v",
 )
 HEADERS = ("aes_func.vh", "gf_tower.vh")
 
@@ -36,7 +37,7 @@ class Target:
     mapping: str
 
 
-TARGETS = [Target(c.name, c.top, c.parameters, c.mapping) for c in CORES.values()] + [
+TARGETS = [Target(c.name, c.top, c.parameters, c.mapping) for c in (*CORES.values(), FIRST_TRY)] + [
     Target("sbox_naive", "masked_sbox", "-chparam REG 0", "-nowidelut"),
     Target("sbox_dom", "masked_sbox", "-chparam REG 1", "-nowidelut"),
     Target("sbox_first", "masked_sbox_first", "", "-nowidelut"),
