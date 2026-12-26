@@ -7,12 +7,12 @@ from aesleak import aes, domains
 from aesleak.device import CORES, Device
 from aesleak.netlist import Netlist
 from aesleak.report import load_sbox
-from aesleak.synth import TARGETS, rtl_digest
+from aesleak.synth import TARGETS
 
 
-@pytest.mark.parametrize("name", [t.name for t in TARGETS])
-def test_netlist_was_made_from_the_present_verilog(name):
-    assert load_sbox(name).source == rtl_digest(), "run: aesleak synth --write"
+@pytest.mark.parametrize("target", TARGETS, ids=lambda t: t.name)
+def test_netlist_was_made_from_the_present_verilog(target):
+    assert load_sbox(target.name).source == target.digest(), "run: aesleak synth --write"
 
 
 @pytest.mark.parametrize("core", CORES)
@@ -54,3 +54,11 @@ def test_masks_never_repeat_the_same_power():
         device.encrypt(block, aes.SBOX[:16].tobytes())
         power = device.encrypt(block, aes.SBOX[:16].tobytes()).registers
         assert (np.ptp(power, axis=0) == 0).all() == constant
+
+
+def test_equality_sees_one_wrong_bit_and_ignores_the_fingerprint():
+    one, two = load_sbox("sbox_dom"), load_sbox("sbox_dom")
+    two.source = "other"
+    assert one == two
+    two.lut_init[3] ^= np.uint64(1)
+    assert one != two

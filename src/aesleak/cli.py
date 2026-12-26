@@ -11,6 +11,7 @@ import numpy as np
 from . import __version__, attack, domains, hdl, report, synth, tvla
 from .aes import encrypt
 from .device import CORES, MODELS, Device
+from .netlist import Netlist
 from .probing import SboxProbe
 from .traces import TraceSet, record
 
@@ -83,15 +84,18 @@ def cmd_verify(args: argparse.Namespace) -> int:
 
 
 def cmd_synth(args: argparse.Namespace) -> int:
-    folder = Path(__file__).parent / "netlists"
+    folder, different = Path(__file__).parent / "netlists", 0
     for target in synth.TARGETS:
         if args.only and target.name not in args.only:
             continue
         netlist = synth.synthesize(target)
         print(f"{target.name:11s} {netlist.area()}", flush=True)
+        if args.check and netlist != Netlist.load(folder / f"{target.name}.npz"):
+            print(f"{target.name:11s} is not the netlist inside the package")
+            different += 1
         if args.write:
             netlist.save(folder / f"{target.name}.npz")
-    return 0
+    return 1 if different else 0
 
 
 def cmd_report(args: argparse.Namespace) -> int:
@@ -140,6 +144,9 @@ def parser() -> argparse.ArgumentParser:
     c = sub.add_parser("synth", help="synthesize the cores with Yosys and print their size")
     c.add_argument("--only", nargs="*", metavar="NAME")
     c.add_argument("--write", action="store_true", help="replace the netlists inside the package")
+    c.add_argument(
+        "--check", action="store_true", help="fail when the result differs from the netlist inside the package"
+    )
     c.set_defaults(run=cmd_synth)
 
     c = sub.add_parser("report", help="repeat all measurements and write results.json")

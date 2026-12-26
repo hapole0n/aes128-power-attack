@@ -22,7 +22,6 @@ RTL = (
     "masked_sbox.v",
     "aes128_masked.v",
     "first_try/masked_sbox_first.v",
-    "first_try/aes128_masked_first.v",
 )
 HEADERS = ("aes_func.vh", "gf_tower.vh")
 
@@ -35,21 +34,27 @@ class Target:
     top: str
     parameters: str
     mapping: str
+    extra: tuple[str, ...] = ()  # files that only this target needs
+
+    @property
+    def files(self) -> tuple[str, ...]:
+        """Yosys gives a slightly different result when it reads other files as well, so the list is fixed."""
+        return RTL + self.extra
+
+    def digest(self, root: Path = ROOT) -> str:
+        """Fingerprint of the Verilog behind this target. A test compares it with the one stored in the netlist."""
+        h = hashlib.sha256()
+        for name in self.files + HEADERS:
+            h.update((root / "rtl" / name).read_text(encoding="utf-8").replace("\r\n", "\n").encode())
+        return h.hexdigest()[:16]
 
 
-TARGETS = [Target(c.name, c.top, c.parameters, c.mapping) for c in (*CORES.values(), FIRST_TRY)] + [
+TARGETS = [Target(c.name, c.top, c.parameters, c.mapping) for c in CORES.values()] + [
     Target("sbox_naive", "masked_sbox", "-chparam REG 0", "-nowidelut"),
     Target("sbox_dom", "masked_sbox", "-chparam REG 1", "-nowidelut"),
     Target("sbox_first", "masked_sbox_first", "", "-nowidelut"),
+    Target(FIRST_TRY.name, FIRST_TRY.top, "", FIRST_TRY.mapping, ("first_try/aes128_masked_first.v",)),
 ]
-
-
-def rtl_digest(root: Path = ROOT) -> str:
-    """Fingerprint of the Verilog sources. A test compares it with the one stored in every netlist."""
-    h = hashlib.sha256()
-    for name in RTL + HEADERS:
-        h.update((root / "rtl" / name).read_text(encoding="utf-8").replace("\r\n", "\n").encode())
-    return h.hexdigest()[:16]
 
 
 def script(target: Target, out: Path) -> str:
@@ -61,7 +66,7 @@ def script(target: Target, out: Path) -> str:
     """
     return "; ".join(
         [
-            "read_verilog -Irtl " + " ".join(f"rtl/{name}" for name in RTL),
+            "read_verilog -Irtl " + " ".join(f"rtl/{name}" for name in target.files),
             f"hierarchy -check -top {target.top} {target.parameters}",
             "proc -norom",
             "synth_xilinx -family xc7 -flatten -noiopad -noclkbuf -nobram -nolutram -nosrl -nodsp -nocarry "
@@ -82,5 +87,5 @@ def synthesize(target: Target, root: Path = ROOT) -> Netlist:
         out = Path(tmp) / "netlist.json"
         subprocess.run(["yosys", "-q", "-p", script(target, out)], cwd=root, check=True)
         netlist = from_yosys(out, target.top, target.name)
-    netlist.source = rtl_digest(root)
+    netlist.source = target.digest(root)
     return netlist

@@ -28,7 +28,7 @@ endmodule
 """
 
 
-@dataclass
+@dataclass(eq=False)
 class Netlist:
     """A flat netlist. Every net has a number; nets 0 and 1 are the constants 0 and 1."""
 
@@ -50,12 +50,25 @@ class Netlist:
     lut_path: np.ndarray  # instance the LUT belongs to, for example "sbox[3].box.mul1.ab"
     source: str = ""  # fingerprint of the Verilog sources
 
+    def __eq__(self, other: object) -> bool:
+        """The same cells, connections and names in the same order. The fingerprint of the sources does not count."""
+        if not isinstance(other, Netlist):
+            return NotImplemented
+        mine, theirs = self._arrays(), other._arrays()
+        mine.pop("source"), theirs.pop("source")
+        return mine.keys() == theirs.keys() and all(np.array_equal(v, theirs[k]) for k, v in mine.items())
+
+    __hash__ = None
+
     def save(self, path: str | Path) -> None:
+        np.savez_compressed(path, **self._arrays())
+
+    def _arrays(self) -> dict:
         data = {f.name: getattr(self, f.name) for f in fields(self) if not f.name.startswith("ports_")}
         for kind in ("in", "out"):
             for port, nets in getattr(self, f"ports_{kind}").items():
                 data[f"port_{kind}/{port}"] = nets
-        np.savez_compressed(path, **data)
+        return data
 
     @classmethod
     def load(cls, path: str | Path) -> Netlist:

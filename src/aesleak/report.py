@@ -24,7 +24,7 @@ from .device import CORES, FIRST_TRY, KEY, MODELS, Device, add_noise
 from .gatesim import ALL, GateSim, pack
 from .netlist import Netlist
 from .probing import SboxProbe
-from .synth import ROOT, rtl_digest
+from .synth import ROOT, TARGETS
 
 PROFILE_KEY = bytes.fromhex("8d2e60365f17c7df1040d7501b4a7b5a")  # the attacker's own chip, another key
 SIGMAS = (0, 2, 4, 8)
@@ -81,7 +81,7 @@ class Report:
         return self.keep(name, make()) if stored is None else stored
 
     def run(self, sections: list[str] | None = None, fresh: bool = False) -> None:
-        digest = rtl_digest(self.root)
+        digest = [target.digest(self.root) for target in TARGETS]
         if fresh or (self.load("series") or {}).get("digest") != digest:
             shutil.rmtree(self.store, ignore_errors=True)
         done = self.part("series", lambda: {"digest": digest, "sections": []})
