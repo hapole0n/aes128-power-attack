@@ -1,0 +1,14 @@
+build/
+dist/
+obj_dir/
+*.vvp
+*.vcd
+*.jou
+*.log
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+/*.npz

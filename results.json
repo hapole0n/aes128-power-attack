@@ -1,0 +1,223 @@
+{
+ "area": {
+  "plain": {
+   "lut": 1364,
+   "ff": 271,
+   "muxf": 608,
+   "levels": 6,
+   "cycles": 11,
+   "random_bits_per_cycle": 0
+  },
+  "naive": {
+   "lut": 5442,
+   "ff": 527,
+   "muxf": 0,
+   "levels": 17,
+   "cycles": 11,
+   "random_bits_per_cycle": 360
+  },
+  "dom": {
+   "lut": 5323,
+   "ff": 2696,
+   "muxf": 0,
+   "levels": 4,
+   "cycles": 91,
+   "random_bits_per_cycle": 160
+  },
+  "plain_vivado": {
+   "lut": 1364,
+   "ff": 271,
+   "muxf": 443,
+   "wns_ns": 4.65,
+   "clock_ns": 10.0,
+   "tool": "Vivado 2024.2, synthesis only, xc7a35tcpg236-1",
+   "source": "docs/vivado/aes_utilization.rpt, docs/vivado/aes_timing.rpt"
+  }
+ },
+ "first_version": {
+  "vivado_files_repeated_by_icarus": true,
+  "traces_for_90_percent": {
+   "0": {
+    "cpa": 750,
+    "dpa": 5000
+   },
+   "2": {
+    "cpa": 750,
+    "dpa": 5000
+   },
+   "4": {
+    "cpa": 1000,
+    "dpa": null
+   },
+   "8": {
+    "cpa": 2000,
+    "dpa": null
+   }
+  },
+  "tvla_max_t_unprotected": 68.8,
+  "tvla_max_t_masked_python_model": 1.4
+ },
+ "exact_check": {
+  "sbox_naive": {
+   "wires": 220,
+   "leaking_settled": 0,
+   "leaking_with_glitches": 180
+  },
+  "sbox_first": {
+   "wires": 210,
+   "leaking_settled": 0,
+   "leaking_with_glitches": 26,
+   "t_test_random_delays": {
+    "traces": 2097152,
+    "max_t": 12.5
+   }
+  },
+  "sbox_dom": {
+   "wires": 212,
+   "leaking_settled": 0,
+   "leaking_with_glitches": 0,
+   "t_test_random_delays": {
+    "traces": 2097152,
+    "max_t": 2.3
+   }
+  },
+  "dom_core_luts_by_share": {
+   "share_a": 1874,
+   "share_b": 1870,
+   "control": 19,
+   "mixed_in_cross_terms": 1560,
+   "mixed_elsewhere": 0
+  },
+  "first_try_core_t_test": {
+   "traces": 204800,
+   "registers": 2.0,
+   "settled": 2.9,
+   "glitch": 3.6
+  }
+ },
+ "unprotected": {
+  "sets": 100,
+  "sample": "flip-flops at the last clock edge",
+  "traces_for_90_percent": {
+   "0": {
+    "cpa": 500,
+    "dpa": 12500
+   },
+   "2": {
+    "cpa": 600,
+    "dpa": 12500
+   },
+   "4": {
+    "cpa": 1000,
+    "dpa": 20000
+   },
+   "8": {
+    "cpa": 1500,
+    "dpa": null
+   }
+  },
+  "all_samples": {
+   "samples": 84,
+   "traces_for_90_percent": 750
+  }
+ },
+ "leakage_test": {
+  "threshold": 4.5,
+  "plain_plaintext": {
+   "traces": 102400,
+   "registers": 401.9,
+   "settled": 428.1,
+   "glitch": 565.4
+  },
+  "naive_plaintext": {
+   "traces": 102400,
+   "registers": 2.1,
+   "settled": 1.3,
+   "glitch": 156.0
+  },
+  "dom_plaintext": {
+   "traces": 102400,
+   "registers": 3.1,
+   "settled": 3.0,
+   "glitch": 3.1
+  },
+  "plain_key": {
+   "traces": 102400,
+   "registers": 208.6,
+   "settled": 143.5,
+   "glitch": 367.1
+  },
+  "naive_key": {
+   "traces": 102400,
+   "registers": 2.2,
+   "settled": 2.0,
+   "glitch": 109.3
+  },
+  "dom_key": {
+   "traces": 102400,
+   "registers": 2.8,
+   "settled": 2.4,
+   "glitch": 3.5
+  },
+  "dom_plaintext_random_delays": {
+   "traces": 102400,
+   "registers": 2.7,
+   "settled": 3.1,
+   "glitch": 2.7
+  }
+ },
+ "glitch_attack": {
+  "profile_traces": 65536,
+  "profile_key": "8d2e60365f17c7df1040d7501b4a7b5a",
+  "sets": 30,
+  "cycle": 10,
+  "step": 13,
+  "correlation": 0.085,
+  "traces_for_90_percent": 4000,
+  "register_cpa_bytes_found": 0,
+  "register_cpa_traces": 245760
+ },
+ "dom_core": {
+  "traces": 1048576,
+  "first_order": {
+   "registers": 3.1,
+   "settled": 2.9,
+   "glitch": 3.3
+  },
+  "second_order": {
+   "registers": 61.0,
+   "settled": 24.3,
+   "glitch": 111.7
+  },
+  "attack_traces": 523635,
+  "register_cpa_bytes_found": 0,
+  "profiled_attack_bytes_found": 0,
+  "second_order_bytes_found": 16,
+  "second_order_whole_key_from_traces": 523635
+ },
+ "known_answers": {
+  "plain_icarus": "KAT OK: core 0, 286 vectors, 11 cycles per block",
+  "naive_icarus": "KAT OK: core 1, 286 vectors, 11 cycles per block",
+  "dom_icarus": "KAT OK: core 2, 286 vectors, 91 cycles per block",
+  "plain_verilator": "KAT OK: core 0, 286 vectors, 11 cycles per block",
+  "naive_verilator": "KAT OK: core 1, 286 vectors, 11 cycles per block",
+  "dom_verilator": "KAT OK: core 2, 286 vectors, 91 cycles per block"
+ },
+ "last_cycle": {
+  "sets": 100,
+  "sample": "all 7 samples of the last clock cycle added up",
+  "success": {
+   "500": 0.0,
+   "600": 0.0,
+   "750": 0.03,
+   "1000": 0.19,
+   "1250": 0.5,
+   "1500": 0.77,
+   "2000": 0.96,
+   "2500": 1.0,
+   "3000": 0.99,
+   "4000": 1.0
+  },
+  "traces_for_90_percent": 2000
+ }
+}

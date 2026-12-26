@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "aesleak"
+version = "1.0.0"
+description = "Power analysis of an AES-128 core in Verilog: DPA and CPA on gate-level traces, and a masked core that resists them"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Oleh Kropyva", email = "mail@kropyva.com" }]
+keywords = ["aes", "side-channel", "dpa", "cpa", "masking", "verilog", "fpga"]
+dependencies = ["numpy>=1.26"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+pictures = ["matplotlib>=3.9", "pillow>=10"]
+notebook = ["matplotlib>=3.9", "jupyterlab>=4"]
+
+[project.scripts]
+aesleak = "aesleak.cli:main"
+
+[project.urls]
+Repository = "https://github.com/hapole0n/aes128-power-attack"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aesleak"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "rtl", "sim", "tests", "README.md", "LICENSE"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["coursework", "tools/style"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF", "C4", "PT", "NPY"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: needs a Verilog simulator or more than a few seconds"]
