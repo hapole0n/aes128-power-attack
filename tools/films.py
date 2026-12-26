@@ -8,9 +8,8 @@ from __future__ import annotations
 
 import sys
 
-import film
 import numpy as np
-from make_assets import BLACK, GOLD, K10, OUT, Box, Screen, cached, graph_layout, key_window
+from make_assets import BLACK, GOLD, K10, OUT, Box, Screen, cached, film, graph_layout, key_window
 from okna import RED, WHITE
 
 from aesleak import attack
