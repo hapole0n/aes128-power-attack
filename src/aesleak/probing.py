@@ -169,6 +169,14 @@ class SboxProbe:
                 return False
         return True
 
+    def first_leak(self) -> int | None:
+        """One wire that shows the secret to either observer, or None. Stops as soon as it has one."""
+        for wire in self.wires:
+            if not self.independent(frozenset([wire])):
+                return wire
+        views = {self.sources(wire): wire for wire in self.wires}
+        return next((wire for seen, wire in views.items() if not self.independent(seen)), None)
+
     def check(self) -> ProbeReport:
         """Try both observers on every wire."""
         known: dict[frozenset[int], bool] = {}

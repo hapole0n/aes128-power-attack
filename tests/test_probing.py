@@ -13,6 +13,7 @@ def test_no_wire_of_the_dom_sbox_leaks():
     report = SboxProbe(load_sbox("sbox_dom")).check()
     assert report.wires > 200
     assert report.safe
+    assert SboxProbe(load_sbox("sbox_dom")).first_leak() is None
 
 
 def test_the_first_version_is_caught():
@@ -46,4 +47,4 @@ def test_a_missing_random_bit_is_caught(bit):
     netlist = load_sbox("sbox_dom")
     dead = netlist.ports_in["z"][bit]
     netlist.lut_in = np.where(netlist.lut_in == dead, 0, netlist.lut_in)
-    assert not SboxProbe(netlist).check().safe
+    assert SboxProbe(netlist).first_leak() is not None
