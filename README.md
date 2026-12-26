@@ -8,9 +8,9 @@
 [![Verilog, Artix-7](https://img.shields.io/badge/Verilog-Artix--7-d02020)](rtl)
 
 AES-128 is the cipher behind Wi-Fi, disks and secure web pages, and nobody knows a practical way to break it with
-mathematics. But a chip that computes it uses power, and the power depends on the data. I wrote an AES core in Verilog,
-simulated its switching wires and read the **whole 128-bit key from 500 encryptions without noise**. Then I built a masked
-core that hides the data: the same attack on 523,635 encryptions does not find its key.
+mathematics. But a chip that computes it uses power, and the power depends on the data. Here is an AES core in
+Verilog. When its switching wires are simulated, **500 encryptions without noise are enough to read the whole 128-bit key**.
+A second, masked core hides the data: the same attack on 523,635 encryptions does not find its key.
 
 This is a study project on a simulated chip with my own keys. No real device was measured or attacked.
 

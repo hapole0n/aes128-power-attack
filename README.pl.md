@@ -8,9 +8,9 @@
 [![Verilog, Artix-7](https://img.shields.io/badge/Verilog-Artix--7-d02020)](rtl)
 
 AES-128 to szyfr, który chroni Wi-Fi, dyski i strony internetowe, i nikt nie zna praktycznego sposobu na złamanie go samą
-matematyką. Układ, który go liczy, pobiera jednak prąd, a pobór zależy od danych. Napisałem rdzeń AES w Verilogu,
-zasymulowałem przełączenia w jego przewodach i odczytałem **cały 128-bitowy klucz z 500 szyfrowań bez szumu**. Potem
-zbudowałem rdzeń z maskowaniem, które ukrywa dane: ten sam atak na 523 635 szyfrowaniach nie znajduje jego klucza.
+matematyką. Układ, który go liczy, pobiera jednak prąd, a pobór zależy od danych. Tutaj jest rdzeń AES
+w Verilogu. Po zasymulowaniu przełączeń w jego przewodach **500 szyfrowań bez szumu wystarcza, żeby odczytać cały 128-bitowy
+klucz**. Drugi rdzeń, z maskowaniem, ukrywa dane: ten sam atak na 523 635 szyfrowaniach nie znajduje jego klucza.
 
 To projekt ze studiów na symulowanym układzie i z moimi własnymi kluczami. Nie mierzyłem ani nie atakowałem żadnego
 prawdziwego urządzenia.
