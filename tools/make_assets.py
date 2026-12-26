@@ -119,20 +119,31 @@ def key_window(
     s.progress(Box(c.x + 4, c.b - 23, c.w - 8, 20), right.sum() / 16)
 
 
+def banner_data() -> dict[str, np.ndarray]:
+    """The case of the first number in the README: no noise, only the last clock edge, 500 traces."""
+    ts, grid = record("plain", 500, sigma=0, seed=SEED), np.arange(20, 501, 12)
+    run, start, best = attack.LastRoundAttack(attack.DISTANCE), 0, []
+    for n in grid:
+        run.update(ts.ciphertext[start:n], ts.power[start:n, 11 * ts.steps])
+        start = n
+        best.append(run.correlation()[:, :, 0].argmax(1))
+    return {"grid": grid, "best": np.array(best), "power": ts.power[:200], "steps": np.array(ts.steps)}
+
+
 def banner() -> None:
-    d = cached("attack", attack_data)
+    d = cached("banner", banner_data)
     base = Screen(840, 280)
     name_window(base, "AES key leak", ["A cipher chip gives away its", "key through its power use."],
-                [("scope", "whole key from 600 power traces"), ("glitch", "a mask that glitches break"),
+                [("scope", "whole key from 500 simulated traces"), ("glitch", "a mask that glitches break"),
                  ("lock", "a mask with registers, every wire checked")], ["Verilog and Python", "2026"])  # fmt: skip
     frames, ms = [], []
-    order = np.linspace(0, len(d["grid"]) - 1, 40).round().astype(int)
-    for i, k in enumerate(np.r_[order, [order[-1]] * 12]):
+    last = len(d["grid"]) - 1
+    for i, k in enumerate([*range(last + 1), *[last] * 12]):
         s = base.copy()
         scope_window(s, Box(300, 8, 262, 238), d["power"], 16 + i * 0.55, int(d["steps"]), False, "power.scope")
         key_window(s, Box(568, 8, 264, 238), int(d["grid"][k]), d["best"][k], True)
         s.taskbar(
-            [("key", "aes128-power-attack"), ("scope", "power.scope"), ("key", "key.hex")], "09.12.2026", active=2
+            [("key", "aes128-power-attack"), ("scope", "power.scope"), ("key", "key.hex")], "26.12.2026", active=2
         )
         frames.append(s)
         ms.append(125)
