@@ -35,6 +35,7 @@
   }
  },
  "first_version": {
+  "vivado_files_repeated_by_icarus": true,
   "traces_for_90_percent": {
    "0": {
     "cpa": 750,
@@ -79,6 +80,19 @@
     "traces": 2097152,
     "max_t": 2.3
    }
+  },
+  "dom_core_luts_by_share": {
+   "share_a": 1874,
+   "share_b": 1870,
+   "control": 19,
+   "mixed_in_cross_terms": 1560,
+   "mixed_elsewhere": 0
+  },
+  "first_try_core_t_test": {
+   "traces": 204800,
+   "registers": 2.0,
+   "settled": 2.9,
+   "glitch": 3.6
   }
  },
  "unprotected": {
@@ -162,5 +176,23 @@
   "traces_for_90_percent": 4000,
   "register_cpa_bytes_found": 0,
   "register_cpa_traces": 245760
+ },
+ "dom_core": {
+  "traces": 1048576,
+  "first_order": {
+   "registers": 3.1,
+   "settled": 2.9,
+   "glitch": 3.3
+  },
+  "second_order": {
+   "registers": 61.0,
+   "settled": 24.3,
+   "glitch": 111.7
+  },
+  "attack_traces": 523635,
+  "register_cpa_bytes_found": 0,
+  "profiled_attack_bytes_found": 0,
+  "second_order_bytes_found": 16,
+  "second_order_whole_key_from_traces": 523635
  }
 }
