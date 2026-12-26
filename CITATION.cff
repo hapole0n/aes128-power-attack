@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: If you use this code, please cite it as below.
+title: "aes128-power-attack: power analysis of an AES-128 core in Verilog and a masked core that resists it"
+type: software
+authors:
+  - family-names: Kropyva
+    given-names: Oleh
+    affiliation: Lublin University of Technology
+version: 1.0.0
+date-released: 2026-12-26
+license: MIT
+repository-code: https://github.com/hapole0n/aes128-power-attack
+keywords:
+  - aes
+  - side-channel
+  - power analysis
+  - masking
+  - verilog

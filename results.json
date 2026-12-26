@@ -194,5 +194,13 @@
   "profiled_attack_bytes_found": 0,
   "second_order_bytes_found": 16,
   "second_order_whole_key_from_traces": 523635
+ },
+ "known_answers": {
+  "plain_icarus": "KAT OK: core 0, 286 vectors, 11 cycles per block",
+  "naive_icarus": "KAT OK: core 1, 286 vectors, 11 cycles per block",
+  "dom_icarus": "KAT OK: core 2, 286 vectors, 91 cycles per block",
+  "plain_verilator": "KAT OK: core 0, 286 vectors, 11 cycles per block",
+  "naive_verilator": "KAT OK: core 1, 286 vectors, 11 cycles per block",
+  "dom_verilator": "KAT OK: core 2, 286 vectors, 91 cycles per block"
  }
 }

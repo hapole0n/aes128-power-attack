@@ -1,0 +1,7 @@
+* text=auto eol=lf
+coursework/** -text
+*.gif binary
+*.png binary
+*.npz binary
+*.pdf binary
+*.ttf binary
