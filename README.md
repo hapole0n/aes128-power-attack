@@ -7,10 +7,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-008080)](pyproject.toml)
 [![Verilog, Artix-7](https://img.shields.io/badge/Verilog-Artix--7-d02020)](rtl)
 
-Nobody knows a practical way to break AES-128 with mathematics. But a chip that computes it uses power, and the power
-depends on the data. I wrote an AES core in Verilog, simulated its switching wires and read the **whole 128-bit key from 500
-encryptions**. Then I built a masked core that hides the data and checked it with the same attack, with statistics, and
-wire by wire.
+AES-128 is the cipher behind Wi-Fi, disks and secure web pages, and nobody knows a practical way to break it with
+mathematics. But a chip that computes it uses power, and the power depends on the data. I wrote an AES core in Verilog,
+simulated its switching wires and read the **whole 128-bit key from 500 encryptions without noise**. Then I built a masked
+core that hides the data: the same attack on 523,635 encryptions does not find its key.
 
 This is a study project on a simulated chip with my own keys. No real device was measured or attacked.
 
@@ -20,7 +20,7 @@ This is a study project on a simulated chip with my own keys. No real device was
 
 | | Unprotected | Mask, no registers | Mask with registers (DOM) |
 |---|---|---|---|
-| First order attack without noise, traces for the whole key | **500** | **4,000** | **not found with 523,635** |
+| Best first order attack without noise, traces for the whole key | **500** | **4,000** | **not found with 523,635** |
 | Leakage test, only flip-flops, max \|t\| | 402 | 2.1 | 3.1 |
 | Leakage test, all wires with glitches, max \|t\| | 565 | 156 | 3.1 |
 | The same with a fixed and a random key | 367 | 109 | 3.5 |
@@ -31,6 +31,9 @@ This is a study project on a simulated chip with my own keys. No real device was
 A |t| above 4.5 means that the power depends on the data. The test used 102,400 traces per column, and 1,048,576 traces in a
 longer run on the DOM core, where the largest value was 3.3. "Traces" in the first row is the number from which at least
 90 % of the attacks found all 16 bytes: 100 independent sets for the first core, 30 for the second.
+
+**500 or 600 traces:** without noise the unprotected core gives all 16 key bytes after 500 traces, with a noise of 2
+switching wires after 600, and this second case is the "600 simulated traces" on my profile page and website.
 
 All three cores give the right ciphertext for 286 vectors of FIPS-197 and NIST AESAVS, in Icarus Verilog and in Verilator.
 
@@ -61,6 +64,9 @@ needs far more traces:
 |---|---|---|---|---|
 | CPA, traces for 90 % | 500 | 600 | 1,000 | 1,500 |
 | DPA, traces for 90 % | 12,500 | 12,500 | 20,000 | more than 20,000 |
+
+These numbers are for the best moment, the clock edge, where only the flip-flops switch. If the attacker searches all 84
+samples, it takes 750 traces without noise. The film above is one attack of that kind, with noise 2.
 
 ## A mask that is right on paper and still leaks
 
@@ -136,7 +142,7 @@ aesleak generate --core plain -n 1500 --sigma 2 -o traces.npz    # encrypt and r
 aesleak attack traces.npz                                        # find the key
 aesleak tvla --core naive -n 20000                               # leakage test, also: plain, dom
 aesleak probe                                                    # check every wire of the masked S-boxes
-pytest
+pytest                                                           # 70 tests, 3 to 8 minutes on two cores
 ```
 
 The notebook [attack.ipynb](notebooks/attack.ipynb) tells the same story with live code
@@ -182,6 +188,8 @@ coursework/    the version from class
 - The traces are simulated: every wire counts the same, wires do not influence each other, and there is no voltage
   regulator, amplifier or clock jitter. A measurement on a board would need more traces, and it could show leaks that this
   model does not have.
+- One sample is one gate delay, much finer than an oscilloscope sees. With the power of the whole last clock cycle in one
+  sample the attack needs about 2,000 traces, also without noise.
 - The netlists are synthesized but not placed and routed, so real delays differ. I also tested random delays of 1 to 3
   steps: |t| stays at 3.1 for the DOM core.
 - The exact check covers one S-box, one wire and one clock cycle at a time. For the whole core there is the t-test and a

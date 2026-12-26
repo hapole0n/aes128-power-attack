@@ -7,10 +7,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-008080)](pyproject.toml)
 [![Verilog, Artix-7](https://img.shields.io/badge/Verilog-Artix--7-d02020)](rtl)
 
-Nikt nie zna praktycznego sposobu na złamanie AES-128 samą matematyką. Układ, który go liczy, pobiera jednak prąd, a pobór
-zależy od danych. Napisałem rdzeń AES w Verilogu, zasymulowałem przełączenia w jego przewodach i odczytałem **cały
-128-bitowy klucz z 500 szyfrowań**. Potem zbudowałem rdzeń z maskowaniem, które ukrywa dane, i sprawdziłem go tym samym
-atakiem, testem statystycznym oraz przewód po przewodzie.
+AES-128 to szyfr, który chroni Wi-Fi, dyski i strony internetowe, i nikt nie zna praktycznego sposobu na złamanie go samą
+matematyką. Układ, który go liczy, pobiera jednak prąd, a pobór zależy od danych. Napisałem rdzeń AES w Verilogu,
+zasymulowałem przełączenia w jego przewodach i odczytałem **cały 128-bitowy klucz z 500 szyfrowań bez szumu**. Potem
+zbudowałem rdzeń z maskowaniem, które ukrywa dane: ten sam atak na 523 635 szyfrowaniach nie znajduje jego klucza.
 
 To projekt ze studiów na symulowanym układzie i z moimi własnymi kluczami. Nie mierzyłem ani nie atakowałem żadnego
 prawdziwego urządzenia.
@@ -21,7 +21,7 @@ prawdziwego urządzenia.
 
 | | Bez ochrony | Maska bez rejestrów | Maska z rejestrami (DOM) |
 |---|---|---|---|
-| Atak pierwszego rzędu bez szumu, ślady na cały klucz | **500** | **4000** | **nieznaleziony przy 523 635** |
+| Najlepszy atak pierwszego rzędu bez szumu, ślady na cały klucz | **500** | **4000** | **nieznaleziony przy 523 635** |
 | Test wycieku, same przerzutniki, maks. \|t\| | 402 | 2,1 | 3,1 |
 | Test wycieku, wszystkie przewody z hazardami, maks. \|t\| | 565 | 156 | 3,1 |
 | To samo dla stałego i losowego klucza | 367 | 109 | 3,5 |
@@ -33,6 +33,9 @@ Wartość |t| powyżej 4,5 oznacza, że pobór mocy zależy od danych. W teście
 przebiegu rdzenia DOM 1 048 576, gdzie największa wartość wyniosła 3,3. Pierwszy wiersz podaje liczbę śladów, od
 której co najmniej 90 % ataków znajduje wszystkie 16 bajtów: na 100 niezależnych zestawach dla pierwszego rdzenia i na 30
 dla drugiego.
+
+**500 czy 600 śladów:** bez szumu rdzeń bez ochrony oddaje wszystkie 16 bajtów klucza po 500 śladach, a przy szumie
+2 przełączeń po 600, i ten drugi wynik, 600 symulowanych śladów, podaję na moim profilu i stronie.
 
 Wszystkie trzy rdzenie dają poprawny szyfrogram dla 286 wektorów z FIPS-197 i NIST AESAVS, w Icarus Verilog i w Verilatorze.
 
@@ -63,6 +66,9 @@ ośmiu, dlatego potrzebuje dużo więcej śladów:
 |---|---|---|---|---|
 | CPA, ślady dla 90 % | 500 | 600 | 1000 | 1500 |
 | DPA, ślady dla 90 % | 12 500 | 12 500 | 20 000 | ponad 20 000 |
+
+Te liczby dotyczą najlepszego momentu, czyli zbocza zegara, na którym przełączają się tylko przerzutniki. Jeśli atakujący
+przeszukuje wszystkie 84 próbki, potrzebuje bez szumu 750 śladów. Film powyżej to jeden taki atak, z szumem 2.
 
 ## Maska poprawna na papierze, a klucz i tak wychodzi
 
@@ -140,7 +146,7 @@ aesleak generate --core plain -n 1500 --sigma 2 -o traces.npz    # szyfruje i za
 aesleak attack traces.npz                                        # szuka klucza
 aesleak tvla --core naive -n 20000                               # test wycieku, także: plain, dom
 aesleak probe                                                    # sprawdza każdy przewód S-boxów z maską
-pytest
+pytest                                                           # 70 testów, od 3 do 8 minut na dwóch rdzeniach
 ```
 
 Notatnik [attack.ipynb](notebooks/attack.ipynb) przechodzi przez to samo z działającym kodem
@@ -186,6 +192,8 @@ coursework/    wersja z zajęć
 - Ślady pochodzą z symulacji: każdy przewód waży tyle samo, przewody nie wpływają na siebie, nie ma stabilizatora,
   wzmacniacza ani drgań zegara. Pomiar na płytce wymagałby większej liczby śladów i mógłby pokazać wycieki, których ten
   model nie zna.
+- Jedna próbka to jedno opóźnienie bramki, czyli dużo dokładniej, niż widzi oscyloskop. Kiedy cały ostatni takt jest jedną
+  próbką, atak potrzebuje około 2000 śladów, też bez szumu.
 - Netlisty są po syntezie, ale bez rozmieszczenia i połączeń, więc prawdziwe opóźnienia są inne. Sprawdziłem też losowe
   opóźnienia od 1 do 3 kroków: |t| rdzenia DOM zostaje na 3,1.
 - Dokładne sprawdzenie dotyczy jednego S-boxa, jednego przewodu i jednego taktu naraz. Cały rdzeń ma test t oraz kontrolę,
