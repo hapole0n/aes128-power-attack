@@ -86,6 +86,7 @@ def test_same_glitches_as_icarus(core, random_delays):
     idle = device._inputs(np.zeros((64, 16), np.uint8), np.zeros((64, 16), np.uint8))
     device.sim.clock(idle | {"rst": ~zero, "start": zero})  # both start from reset
     device.sim.clock({"rst": zero, "start": zero})
+    device.encrypt(device.random_blocks(), KEY)  # S-box registers have no reset, one block gives both the same content
     warm_up = len(tape.steps)
     device.encrypt(device.random_blocks(), KEY)
     own = np.array(tape.steps)[warm_up:]
