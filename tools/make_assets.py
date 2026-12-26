@@ -63,7 +63,7 @@ def attack_data() -> dict[str, np.ndarray]:
 
 def name_window(s: Screen, title: str, lines: list[str], facts: list[tuple[str, str]], status: list[str]) -> None:
     """The window with the name of the project, the same place and size in every repository."""
-    c = s.window(10, 10, 292, 236, "aes128-power-attack", "key", menu=["File", "View", "Help"], status=status)
+    c = s.window(8, 8, 286, 238, "aes128-power-attack", "key", menu=["File", "View", "Help"], status=status)
     s.text(c.x + 10, c.y + 4, title, "h1", NAVY)
     s.lines(c.x + 11, c.y + 50, lines, "lead", step=19)
     top = c.b - 20 * len(facts) - 2
@@ -93,10 +93,19 @@ def scope_window(s: Screen, b: Box, power: np.ndarray, sweep: float, steps: int,
     s.text(g.r - 5, g.y + 4, "last round", "small", GOLD, anchor="ra")
 
 
-def key_window(s: Screen, b: Box, n: int, best: np.ndarray, active: bool, columns: int = 4) -> None:
+def key_window(
+    s: Screen,
+    b: Box,
+    n: int,
+    best: np.ndarray,
+    active: bool,
+    columns: int = 4,
+    title: str = "key.hex",
+    icon: str = "key",
+) -> None:
     """The 16 bytes of the last round key. A byte turns gold when the best guess is the right one."""
     right = best == K10
-    c = s.window(b.x, b.y, b.w, b.h, "key.hex", "key", active)
+    c = s.window(b.x, b.y, b.w, b.h, title, icon, active)
     rows = 16 // columns
     cw, ch = (c.w - 4) / columns, (c.h - 48) // rows
     for q in range(16):
@@ -105,7 +114,7 @@ def key_window(s: Screen, b: Box, n: int, best: np.ndarray, active: bool, column
         s.sunken(cell, GOLD if right[q] else (232, 232, 232))
         font, ink = ("leadb", BLACK) if right[q] else ("lead", SHADOW)
         s.text(cell.x + cell.w // 2, cell.y + (cell.h - 15) // 2, f"{int(best[q]):02x}", font, ink, anchor="ma")
-    s.text(c.x + 5, c.b - 40, f"{n} traces", "uib")
+    s.text(c.x + 5, c.b - 40, f"{n:,} traces".replace(",", " "), "uib")
     s.text(c.r - 5, c.b - 40, f"{int(right.sum())} of 16 bytes", "ui", anchor="ra")
     s.progress(Box(c.x + 4, c.b - 23, c.w - 8, 20), right.sum() / 16)
 
@@ -120,8 +129,8 @@ def banner() -> None:
     order = np.linspace(0, len(d["grid"]) - 1, 40).round().astype(int)
     for i, k in enumerate(np.r_[order, [order[-1]] * 12]):
         s = base.copy()
-        scope_window(s, Box(294, 16, 268, 226), d["power"], 16 + i * 0.55, int(d["steps"]), False, "power.scope")
-        key_window(s, Box(566, 24, 268, 226), int(d["grid"][k]), d["best"][k], True)
+        scope_window(s, Box(300, 8, 262, 238), d["power"], 16 + i * 0.55, int(d["steps"]), False, "power.scope")
+        key_window(s, Box(568, 8, 264, 238), int(d["grid"][k]), d["best"][k], True)
         s.taskbar(
             [("key", "aes128-power-attack"), ("scope", "power.scope"), ("key", "key.hex")], "09.12.2026", active=2
         )
@@ -213,12 +222,12 @@ def tvla_chart() -> None:
         ax.plot(x, t, color=COLOUR[core], lw=1.1)
         ax.set_yscale("symlog", linthresh=5, linscale=0.8)
         ax.set_yticks([-500, -50, -4.5, 0, 4.5, 50, 500], ["-500", "-50", "-4.5", "0", "4.5", "50", "500"])
-        ax.set_ylim(-900, 6000)
+        ax.set_ylim(-900, 20000)
         ax.set_xlim(x[0], x[-1])
         ax.set_title(TITLE[core])
         ax.set_xlabel("clock cycle")
         ax.text(
-            0.98, 0.95, f"max |t| = {np.abs(t).max():.1f}", transform=ax.transAxes, ha="right", va="top", weight="bold"
+            0.98, 0.97, f"max |t| = {np.abs(t).max():.1f}", transform=ax.transAxes, ha="right", va="top", weight="bold"
         )
     axes[0].set_ylabel("Welch t, fixed against random")
     status = ["green band: no leak found, |t| below 4.5", "every step of every clock cycle, with glitches"]
@@ -411,14 +420,13 @@ def round_diagram() -> None:
     s.save(OUT / "masked_round.png")
 
 
-def netlist_graph() -> None:
-    """The DOM S-box after synthesis: every LUT and flip-flop, coloured by the share it sees."""
-    from wykres import okno, plt
+def graph_layout(net):
+    """Places for the wires of an S-box: time from left to right, share a on top, share b below, mixed wires between.
 
+    Returns x and y of every net, its share (1, -1 or 0 for both), what it is computed from, and its register stage.
+    """
     from aesleak import domains
-    from aesleak.report import load_sbox
 
-    net = load_sbox("sbox_dom")
     carries = domains.flow(net)
     enable = {int(n): i for i, n in enumerate(net.ports_in["en"])}
     stage = {int(q): enable[int(ce)] for q, ce in zip(net.ff_q, net.ff_ce, strict=True)}
@@ -441,11 +449,10 @@ def netlist_graph() -> None:
 
     x: dict[int, float] = {q: float(k) for q, k in stage.items()}
     for n in lut:
-        x[n] = goal(n) - 1 + 0.28 * level[n]
+        x[n] = goal(n) - 1 + 0.28 * level[n] if stage else float(level[n])
     for port in ("xa", "xb"):
         for n in net.ports_in[port].tolist():
-            x[n] = -1.0
-    random = set(net.ports_in["z"].tolist())
+            x[n] = -1.0 if stage else 0.0
     share = {n: {1: 1, 2: -1, 3: 0}[int(carries[n])] for n in x}
     band = share
     y = {n: 0.62 * np.sign(band[n]) if band[n] else 0.0 for n in x}
@@ -461,6 +468,19 @@ def netlist_graph() -> None:
             lo, hi = {1.0: (0.36, 1.0), -1.0: (-1.0, -0.36), 0.0: (-0.27, 0.27)}[side]
             room = np.linspace(lo, hi, len(nodes) + 2)[1:-1]
             y |= dict(zip(nodes, room, strict=True))
+    return x, y, share, parents, stage
+
+
+def netlist_graph() -> None:
+    """The DOM S-box after synthesis: every LUT and flip-flop, coloured by the share it sees."""
+    from wykres import okno, plt
+
+    from aesleak import domains
+    from aesleak.report import load_sbox
+
+    net = load_sbox("sbox_dom")
+    x, y, share, parents, stage = graph_layout(net)
+    lut, random = set(net.lut_out.tolist()), set(net.ports_in["z"].tolist())
     colour = {1: "#1652ce", -1: "#f2b233", 0: "#d02020"}
     fig, ax = plt.subplots(figsize=(9.6, 5.2))
     s = np.linspace(0, 1, 16)
