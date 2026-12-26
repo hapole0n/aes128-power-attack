@@ -33,7 +33,7 @@ longer run on the DOM core, where the largest value was 3.3. "Traces" in the fir
 90 % of the attacks found all 16 bytes: 100 independent sets for the first core, 30 for the second.
 
 **500 or 600 traces:** without noise the unprotected core gives all 16 key bytes after 500 traces, with a noise of 2
-switching wires after 600, and this second case is the "600 simulated traces" on my profile page and website.
+switching wires after 600. The 600 simulated traces on my profile page and website are this second case.
 
 All three cores give the right ciphertext for 286 vectors of FIPS-197 and NIST AESAVS, in Icarus Verilog and in Verilator.
 

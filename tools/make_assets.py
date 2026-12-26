@@ -135,7 +135,7 @@ def banner() -> None:
     base = Screen(840, 280)
     name_window(base, "AES key leak", ["A cipher chip gives away its", "key through its power use."],
                 [("scope", "whole key from 500 simulated traces"), ("glitch", "a mask that glitches break"),
-                 ("lock", "a mask with registers, every wire checked")], ["Verilog and Python", "2026"])  # fmt: skip
+                 ("lock", "a mask with registers, S-box checked")], ["Verilog and Python", "2026"])  # fmt: skip
     frames, ms = [], []
     last = len(d["grid"]) - 1
     for i, k in enumerate([*range(last + 1), *[last] * 12]):
