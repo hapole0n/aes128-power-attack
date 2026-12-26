@@ -190,6 +190,27 @@ def unprotected(rep: Report) -> dict:
     return out
 
 
+def last_cycle(rep: Report) -> dict:
+    """The attack for a slow oscilloscope: the power of the whole last clock cycle is one sample, without noise."""
+    sets, length = (100, 4000) if not rep.quick else (10, 4000)
+    grid = [n for n in GRID if n <= length]
+    device = Device("plain", seed=104)
+    recs = device.random_plaintexts(sets * length)
+    ct, y = zip(*((r.ciphertext, r.glitch[:, -device.steps :].sum(1)) for r in recs), strict=True)
+    ct, y = np.concatenate(ct), np.concatenate(y)
+    parts = [slice(i, i + length) for i in range(0, sets * length, length)]
+    curve = np.array([attack.rank_curve(ct[p], y[p], KEY, attack.DISTANCE, grid)[:, 0] for p in parts])
+    success = (curve == 0).all(-1).mean(0)
+    out = {
+        "sets": sets,
+        "sample": f"all {device.steps} samples of the last clock cycle added up",
+        "success": {str(n): round(float(s), 2) for n, s in zip(grid, success, strict=True) if n >= 500},
+        "traces_for_90_percent": attack.traces_for(success, grid),
+    }
+    rep.say(f"   {out}")
+    return out
+
+
 def leakage_test(rep: Report) -> dict:
     """Fixed against random plaintext and fixed against random key, for every core and power model, without noise."""
     out: dict = {"threshold": tvla.THRESHOLD}
@@ -371,6 +392,7 @@ SECTIONS: dict[str, Callable[[Report], dict]] = {
     "known_answers": known_answers,
     "first_version": first_version,
     "unprotected": unprotected,
+    "last_cycle": last_cycle,
     "leakage_test": leakage_test,
     "glitch_attack": glitch_attack,
     "exact_check": exact_check,

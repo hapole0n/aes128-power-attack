@@ -202,5 +202,22 @@
   "plain_verilator": "KAT OK: core 0, 286 vectors, 11 cycles per block",
   "naive_verilator": "KAT OK: core 1, 286 vectors, 11 cycles per block",
   "dom_verilator": "KAT OK: core 2, 286 vectors, 91 cycles per block"
+ },
+ "last_cycle": {
+  "sets": 100,
+  "sample": "all 7 samples of the last clock cycle added up",
+  "success": {
+   "500": 0.0,
+   "600": 0.0,
+   "750": 0.03,
+   "1000": 0.19,
+   "1250": 0.5,
+   "1500": 0.77,
+   "2000": 0.96,
+   "2500": 1.0,
+   "3000": 0.99,
+   "4000": 1.0
+  },
+  "traces_for_90_percent": 2000
  }
 }
