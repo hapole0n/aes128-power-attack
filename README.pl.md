@@ -105,14 +105,14 @@ pokazać hazard.
 | moja pierwsza wersja DOM | 210 | 0 | **26** | 12,5 |
 | ostateczna wersja DOM | 212 | 0 | **0** | 2,3 |
 
-Cały rdzeń zbudowany z pierwszej wersji DOM przechodzi test t (|t| najwyżej 3,6 przy 204 800 śladach), a mimo to był błędny. Zostawiłem go w
-[`rtl/first_try`](rtl/first_try) razem z opisem przyczyn.
+Cały rdzeń zbudowany z pierwszej wersji DOM przechodzi test t (|t| najwyżej 3,6 przy 204 800 śladach), choć sprawdzenie
+znajduje w nim 26 przewodów z wyciekiem. Zostawiłem go w [`rtl/first_try`](rtl/first_try) razem z opisem przyczyn.
 
 ![Ostateczny S-box po syntezie: niebieskie przewody widzą udział a, złote udział b, czerwone oba, z bitem losowym](docs/assets/sbox_graph.png)
 
-Maska ukrywa średni pobór mocy, ale nie jego rozrzut. Atak drugiego rzędu patrzy właśnie na rozrzut: po 261 676 śladach ma 15 z 16 bajtów klucza
-rdzenia DOM, a na końcu przebiegu, przy 523 635 śladach, wszystkie. To jeden przebieg bez szumu. Maskowanie pierwszego
-rzędu utrudnia atak, ale go nie wyklucza.
+Maska ukrywa średni pobór mocy, ale nie jego rozrzut. Atak drugiego rzędu patrzy właśnie na rozrzut: po 261 676 śladach
+ma 15 z 16 bajtów klucza rdzenia DOM, a na końcu przebiegu, przy 523 635 śladach, wszystkie. To jeden przebieg bez
+szumu. Maskowanie pierwszego rzędu utrudnia atak, ale go nie wyklucza.
 
 ## Co poszło nie tak i co zmieniłem
 

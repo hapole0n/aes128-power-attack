@@ -48,7 +48,7 @@ changed, not which ones. That is enough:
 3. For every guess I compute the old byte for each encryption and count the bits that had to change. That gives 256
    predictions of the power.
 4. The right guess follows the measured power, the wrong ones do not. In the film it is the gold line. The correlation is
-   small, 0.26, because the other 15 bytes change at the same time, but it stays while the wrong ones sink.
+   small, 0.26, because the other 15 bytes change at the same time, but it stays while the others get smaller with every trace.
 5. The same for the other 15 bytes: 16 * 256 guesses instead of 2^128. The key schedule of AES can be run backwards, so
    the last round key gives the master key.
 
@@ -101,14 +101,14 @@ observer may see every register in front of the wire, which is the worst that a 
 | my first DOM version | 210 | 0 | **26** | 12.5 |
 | final DOM version | 212 | 0 | **0** | 2.3 |
 
-The complete core built from my first DOM version passes the t-test (|t| at most 3.6 in 204,800 traces), and it was wrong. It is
-kept in [`rtl/first_try`](rtl/first_try) with the reasons.
+The complete core built from my first DOM version passes the t-test (|t| at most 3.6 in 204,800 traces), although the
+check finds 26 leaking wires in it. It is kept in [`rtl/first_try`](rtl/first_try) with the reasons.
 
 ![The final S-box after synthesis: blue wires see share a, gold ones share b, red ones both, with a random bit](docs/assets/sbox_graph.png)
 
-The mask hides the average power, not its spread. A second order attack looks at the spread: after 261,676 traces it has 15 of the 16 key bytes
-of the DOM core, and at the end of the run, with 523,635 traces, all of them. That is one run without noise. First order
-masking makes the attack harder, it does not make it impossible.
+The mask hides the average power, not its spread. A second order attack looks at the spread: after 261,676 traces it has
+15 of the 16 key bytes of the DOM core, and at the end of the run, with 523,635 traces, all of them. That is one run
+without noise. First order masking makes the attack harder, it does not make it impossible.
 
 ## What went wrong and what I changed
 
@@ -116,7 +116,7 @@ masking makes the attack harder, it does not make it impossible.
 |---|---|---|
 | Course version, mask | The mask existed only in the Python power model. It said nothing about the Verilog | A masked core in Verilog, traces from its netlist |
 | Course version, success rate | 20 draws were shuffles of the same 5,000 traces, so at 5,000 all 20 were the same set. DPA seemed to need 5,000 | 100 sets that share no trace. DPA needs 12,500 |
-| First masked core | It passes on flip-flops and falls to glitches | Registers inside the S-box |
+| First masked core | It passes the test on flip-flops and leaks through glitches | Registers inside the S-box |
 | First DOM S-box | One multiplier got `l` and `h + l`, both depend on `l`, so a mixed product saw both shares of it | Operands from different register bits, a register after the change of basis |
 | Synthesis | Yosys may turn `fa*ga ^ fa*gb` into `fa*(ga ^ gb)`, and the secret `g` is on a wire | Every product keeps its own hierarchy until it is mapped |
 | Synthesis | The S-box table became a ROM with copies of the state register, which changed the power | `proc -norom` |
