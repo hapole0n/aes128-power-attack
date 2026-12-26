@@ -213,7 +213,7 @@ def tvla_chart() -> None:
         ax.plot(x, t, color=COLOUR[core], lw=1.1)
         ax.set_yscale("symlog", linthresh=5, linscale=0.8)
         ax.set_yticks([-500, -50, -4.5, 0, 4.5, 50, 500], ["-500", "-50", "-4.5", "0", "4.5", "50", "500"])
-        ax.set_ylim(-900, 900)
+        ax.set_ylim(-900, 6000)
         ax.set_xlim(x[0], x[-1])
         ax.set_title(TITLE[core])
         ax.set_xlabel("clock cycle")
