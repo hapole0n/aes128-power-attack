@@ -5,3 +5,4 @@ coursework/** -text
 *.npz binary
 *.pdf binary
 *.ttf binary
+*.ipynb linguist-documentation
