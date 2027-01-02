@@ -73,7 +73,7 @@ przeszukuje wszystkie 84 próbki, potrzebuje bez szumu 750 śladów. Film powyż
 ## Maska poprawna na papierze, a klucz i tak wychodzi
 
 Zwykła ochrona dzieli każdy bajt `x` na dwa udziały: losowe `b` oraz `a = x ^ b`. Każdy udział osobno jest losowy. Rdzeń
-liczy na udziałach i nigdy nie wystawia `x` na przewód. Mój pierwszy rdzeń z maską robi to poprawnie, jego rejestry
+liczy na udziałach i nigdy nie wystawia `x` na przewód. Pierwszy rdzeń z maską robi to poprawnie, jego rejestry
 przechodzą test wycieku, a opisany wyżej atak nie znajduje żadnego bajtu w 245 760 śladach. Klucz da się jednak odczytać, a
 powód widać tutaj:
 
@@ -108,7 +108,7 @@ pokazać hazard.
 | S-box | Przewody | Wyciek po ustaleniu | Wyciek przez hazardy | Test t, 2 mln śladów |
 |---|---|---|---|---|
 | bez rejestrów | 220 | 0 | 180 | |
-| moja pierwsza wersja DOM | 210 | 0 | **26** | 12,5 |
+| pierwsza wersja DOM | 210 | 0 | **26** | 12,5 |
 | ostateczna wersja DOM | 212 | 0 | **0** | 2,3 |
 
 Cały rdzeń zbudowany z pierwszej wersji DOM przechodzi test t (|t| najwyżej 3,6 przy 204 800 śladach), choć sprawdzenie
@@ -130,7 +130,7 @@ szumu. Maskowanie pierwszego rzędu utrudnia atak, ale go nie wyklucza.
 | Pierwszy S-box DOM | Jeden układ mnożący dostawał `l` oraz `h + l`, oba zależą od `l`, więc mieszany iloczyn widział oba jego udziały | Argumenty z różnych bitów rejestrów i rejestr po zmianie bazy |
 | Synteza | Yosys może zamienić `fa*ga ^ fa*gb` na `fa*(ga ^ gb)` i tajne `g` trafia na przewód | Każdy iloczyn ma własną hierarchię aż do odwzorowania na LUT |
 | Synteza | Tablica S-boxa stała się pamięcią ROM z kopiami rejestru stanu, co zmieniło pobór mocy | `proc -norom` |
-| Porównanie z Icarusem | Mój symulator i Icarus liczyły inne hazardy w pierwszej rundzie po resecie, bo rejestry S-boxa nie mają resetu | Oba najpierw liczą jeden blok i od tego miejsca wszystkie liczby są równe |
+| Porównanie z Icarusem | Symulator i Icarus liczyły inne hazardy w pierwszej rundzie po resecie, bo rejestry S-boxa nie mają resetu | Oba najpierw liczą jeden blok i od tego miejsca wszystkie liczby są równe |
 
 ## Uruchomienie
 

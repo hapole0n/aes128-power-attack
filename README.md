@@ -71,7 +71,7 @@ samples, it takes 750 traces without noise. The film above is one attack of that
 ## A mask that is right on paper and still leaks
 
 The usual defence splits every byte `x` into two shares: a random `b` and `a = x ^ b`. Each share alone is random. The core
-computes with the shares and never puts `x` on a wire. My first masked core does this correctly, its registers pass the
+computes with the shares and never puts `x` on a wire. The first masked core does this correctly, its registers pass the
 leakage test, and the attack from above finds no byte in 245,760 traces. The key still comes out, because of this:
 
 ![One S-box in slow motion: without registers the switching depends on the secret byte, with registers it does not](docs/assets/ripple.gif)
@@ -104,10 +104,10 @@ observer may see every register in front of the wire, which is the worst that a 
 | S-box | Wires | Leaking when settled | Leaking through glitches | t-test, 2 million traces |
 |---|---|---|---|---|
 | no registers | 220 | 0 | 180 | |
-| my first DOM version | 210 | 0 | **26** | 12.5 |
+| first DOM version | 210 | 0 | **26** | 12.5 |
 | final DOM version | 212 | 0 | **0** | 2.3 |
 
-The complete core built from my first DOM version passes the t-test (|t| at most 3.6 in 204,800 traces), although the
+The complete core built from the first DOM version passes the t-test (|t| at most 3.6 in 204,800 traces), although the
 check finds 26 leaking wires in it. It is kept in [`rtl/first_try`](rtl/first_try) with the reasons.
 
 ![The final S-box after synthesis: blue wires see share a, gold ones share b, red ones both, with a random bit](docs/assets/sbox_graph.png)
@@ -126,7 +126,7 @@ without noise. First order masking makes the attack harder, it does not make it 
 | First DOM S-box | One multiplier got `l` and `h + l`, both depend on `l`, so a mixed product saw both shares of it | Operands from different register bits, a register after the change of basis |
 | Synthesis | Yosys may turn `fa*ga ^ fa*gb` into `fa*(ga ^ gb)`, and the secret `g` is on a wire | Every product keeps its own hierarchy until it is mapped |
 | Synthesis | The S-box table became a ROM with copies of the state register, which changed the power | `proc -norom` |
-| Test against Icarus | My simulator and Icarus counted different glitches in the first round after reset: S-box registers have no reset | Both compute one block first. After that all counts are equal |
+| Test against Icarus | The simulator and Icarus counted different glitches in the first round after reset: S-box registers have no reset | Both compute one block first. After that all counts are equal |
 
 ## Run it
 
